@@ -6,8 +6,8 @@ colors=['#ff6768','#ffeb24','#8397fa','#30efd3','#8295ff','#ff6b68'],
 rules=[
 '1 人提示，3 人猜。90 秒內每答對一題得 1 分，可跳過 3 題。<br>不能說答案中的字、完整禁語或其外語翻譯。可混用語言，禁止諧音、拆字、字數、動作及模仿聲音。犯規立即換題。',
 '3 人輪流用中文提示，1 人隨時猜。經典模式每次限一個詞或短語。一字、三字模式必須剛好符合字數。<br>每 3 秒換人，提示不限輪數。按答對、犯規或跳過才換題。不可重複、接句、比動作、諧音、拆字或說答案中的字。90 秒內每題 1 分，可跳過 3 題。',
-'兩隊交替出題，每隊 7 題開放題、3 題選擇題。看題後不能討論，倒數 5 秒，4 人一起喊。意思相同就算一致。<br>4 人一致得 3 分，3 人一致得 2 分，兩兩一致得 1 分，其他 0 分。',
-'兩隊輪流，每人當一次主角。主角不限時私下排好 4 個選項，交給 3 位隊友在 60 秒內預測。<br>拖曳或按箭頭調整。鎖定或時間到後，請從第 4 名開始逐一點按揭曉，每個位置猜中得 1 分。',
+'先攻隊連答 10 題，再換另一隊。每隊 7 題開放題、3 題選擇題。看題後不能討論，倒數 5 秒，4 人一起喊。意思相同就算一致。<br>4 人一致得 3 分，3 人一致得 2 分，兩兩一致得 1 分，其他 0 分。',
+'先攻隊連玩 4 題，再換另一隊。每人當一次主角。主角不限時私下排好 4 個選項，交給 3 位隊友在 60 秒內預測。<br>拖曳或按箭頭調整。鎖定或時間到後，請從第 4 名開始逐一點按揭曉，每個位置猜中得 1 分。',
 '每隊 90 秒，每組最多 30 秒。可按「下一組」提前換題，不加扣分，總時間不停。依指定聲母順序說雙字詞，人名、地名、品牌都可以。聲調不限，同音不同字算重複。',
 '每隊 90 秒，每組最多 30 秒。可按「下一組」提前換題，不加扣分，總時間不停。用指定動詞開頭造詞，字數不限，語意合理即可。只換人名、形容詞或數量算重複。'],
 examples=['示範答案「火鍋」。可以說「冬天大家圍著吃」，不能說「鍋子」，也不能把禁語「湯」改說 soup。','示範答案「周杰倫」。經典可提示「歌手」「奶茶」「魔術」。一字可說「唱」，三字可說「鋼琴家」。','四人回答「拉麵、壽司、拉麵、拉麵」，三人一致得 2 分。','主角排 A B C D，隊友排 A C B D。第 1、4 名正確，共得 2 分。','示範「ㄉㄐ」。蛋捲、東京、豆漿都有效，「捲蛋」順序錯誤。','示範「打」。打球、打電話都有效，「打大球」與打球重複。'];
@@ -41,9 +41,16 @@ function prepare(g){undo=null;r={g,phase:'prep',t:S.turn,first:S.turn,points:[0,
 function roles(){let {g,t,role}=r
 if(g===3&&['predict','handover','reveal'].includes(r.phase))return '<h2>'+names(t)+' · 主角 '+player(t,role[t])+'</h2><p>'+(r.phase==='reveal'?'全隊一起看揭曉結果。':'由其餘三位隊員共同預測。')+'</p>'
 return '<h2>'+names(t)+'　'+(g===0?'提示者':g===1?'猜題者':g===3?'主角':g>=4?'首位':'全員作答')+(g===2?'':' · '+player(t,role[t]))+'</h2><p>'+(g<2?'猜題者背對螢幕，其他人和裁判看題。':g===3?'只有主角可以看，請先關閉電視鏡像。':'全隊一起看螢幕。')+(g!==3?'　裁判 · '+player(1-t,role[1-t]):'')+'</p>'}
+function firstTeamPicker(){
+  const buttons=[0,1].map(t=>{
+    const selected=r.t===t
+    return '<button data-do="first:'+t+'" aria-pressed="'+selected+'" class="'+(t?'team-green':'team-orange')+'">'+(selected?'✓ ':'')+names(t)+'</button>'
+  })
+  return '<div class="first-team" role="group" aria-label="先攻隊伍"><b>誰先玩？</b>'+buttons.join('')+'</div>'
+}
 function prep(){
 let g=r.g, options=modes[g]
-page(bar(back+'<h1>'+games[g]+'</h1>'+btn('換人','role','ghost'))+paper(roles()+(options?row(options.map((m,i)=>btn(m,'mode:'+i,S.mode[g]===i?'selected':'')).join('')):'')+'<details '+(r.open?'open':'')+'><summary class="big">規則與範例</summary><div class="rule">'+rules[g]+(g>=4?'<br>每人滿 5 秒只提醒，可繼續作答，隊友可提示。裁判按「答對」得 1 分，按「答錯／重複」得 0 分，判分後才換人。':'')+'</div><div class="demo">'+examples[g]+'</div></details><small>'+amount(g)+' 題可用 · '+(S.quick?'自由玩':'積分賽')+'</small>')+'<nav class="row">'+big('開始遊戲　▶','start')+'</nav>')
+page(bar(back+'<h1>'+games[g]+'</h1>'+btn('換人','role','ghost'))+paper(firstTeamPicker()+roles()+(options?row(options.map((m,i)=>btn(m,'mode:'+i,S.mode[g]===i?'selected':'')).join('')):'')+'<details '+(r.open?'open':'')+'><summary class="big">規則與範例</summary><div class="rule">'+rules[g]+(g>=4?'<br>每人滿 5 秒只提醒，可繼續作答，隊友可提示。裁判按「答對」得 1 分，按「答錯／重複」得 0 分，判分後才換人。':'')+'</div><div class="demo">'+examples[g]+'</div></details><small>'+amount(g)+' 題可用 · '+(S.quick?'自由玩':'積分賽')+'</small>')+'<nav class="row">'+big('開始遊戲　▶','start')+'</nav>')
 }
 function pool(g){let skip=new Set([...S.used,...S.bad]);return db[g].filter(o=>!skip.has(o.id))}
 function amount(g){return pool(g).length}
@@ -61,6 +68,7 @@ if(!S.seen.includes(g))S.seen.push(g);beep(540);begin()
 }
 function begin(){
 let {g,t}=r;undo=null;Object.assign(r,{left:90000,slot:0,pass:3,pos:0,p:0,phase:'count',delay:3000,paused:false,flags:[],limit:0})
+if(g===2||g===3)r.byTeam=true
 if(g===3)rankStart();else render()
 }
 function item(){return db[r.g][r.decks[r.t][r.pos]]}
@@ -77,7 +85,7 @@ head=g===0?player(t,role[t])+' 提示 · 禁用下列字詞':modes[1][S.mode[1]]
 if(!g)content+=row(o.opts.slice(0,S.mode[0]?5:3).map(x=>'<span class="tag">'+esc(x)+'</span>').join(''),'wrap')
 foot=btn('犯規','miss','red action')+(r.pass?btn('跳過 '+r.pass,'pass','action'):'<button disabled>跳過 0</button>')+btn('答對','hit','mint action')
 }else if(g===2){
-head='第 '+(1+Math.floor(r.index/2))+' / 10 題　'+(r.phase==='judge'?'一起回答！':'想好先別說')
+head='第 '+(1+r.pos)+' / 10 題　'+(r.phase==='judge'?'一起回答！':'想好先別說')
 content='<div class="ask">'+esc(o.q)+'</div>'+row(o.opts.map((x,i)=>'<div class="demo">'+('ABCD'[i])+'　'+esc(x)+'</div>').join(''),'wrap')
 if(r.phase==='judge')foot=['其他','兩兩一致','三人一致','全員一致'].map((x,i)=>btn(x+'<br>+'+i,'vote:'+i,['','blue','mint','yellow'][i])).join('')
 }else{
@@ -115,9 +123,25 @@ else r.p++
 r.slot=r.limit;render()
 }
 function advance(){
-if(++r.index>=(r.g===2?20:8))return finish()
-if(r.g===3&&r.index%2===0)r.role=r.role.map(n=>(n+1)%4)
-r.t=1-r.t;r.pos=Math.floor(r.index/2);r.phase='next';render()
+  const count=r.decks[r.t].length
+  if(++r.index>=2*count)return finish()
+  if(r.byTeam){
+    r.pos=r.index%count
+    if(r.pos===0)r.t=1-r.first
+    else if(r.g===3)r.role[r.t]=(r.role[r.t]+1)%4
+  }else{
+    // 舊版進行中的交替場次沿用原順序，避免重出已完成的題目。
+    if(r.g===3&&r.index%2===0)r.role=r.role.map(n=>(n+1)%4)
+    r.t=1-r.t
+    r.pos=Math.floor(r.index/2)
+  }
+  r.phase='next'
+  render()
+}
+function nextTitle(){
+  if(!r.byTeam)return '輪到 '+names(r.t)
+  const progress='第 '+(r.pos+1)+' / '+r.decks[r.t].length+' 題'
+  return (r.pos===0?'換隊！輪到 ':'')+names(r.t)+' · '+progress
 }
 function finish(){r.phase='done';beep(500,.25);render()}
 function commit(){
@@ -129,7 +153,7 @@ function predict(){r.phase='predict';r.order=shuffle(range(4));r.left=60000;rend
 function lockPrediction(){r.phase='reveal';r.shown=0;render()}
 function rankPage(){
 let {phase,order,truth,shown,t,role}=r,o=item(),privateTurn=phase==='private',show=phase==='reveal',score=show?order.filter((x,i)=>x===truth[i]).length:0
-let content=bar(btn('Ⅱ 暫停','pause','ghost')+'<b>'+names(t)+' · '+player(t,role[t])+' 的排名</b>'+(privateTurn?'主角私下排序':show?'逐名揭曉':clock()))
+let content=bar(btn('Ⅱ 暫停','pause','ghost')+'<b>'+names(t)+' · '+player(t,role[t])+' 的排名 · 第 '+(r.pos+1)+' / 4 題</b>'+(privateTurn?'主角私下排序':show?'逐名揭曉':clock()))
 if(show&&shown===0){
   return page(content+paper('<h1>準備揭曉</h1><p>預測已鎖定。大家都看得到螢幕後，再揭曉第 4 名。</p>','center')+row(big('揭曉第 4 名','rank')))
 }
@@ -152,7 +176,7 @@ case 'count':return page('<div class="center"><h1>'+names(t)+' 準備</h1><div c
 case 'judge':case 'live':return live()
 case 'private':case 'predict':case 'reveal':return rankPage()
 case 'handover':return page(paper('<h1>排名已隱藏</h1>請把 iPad 交給 '+names(t)+' 其餘三人。開始後有 60 秒討論。'+big('開始預測','predict'),'center'))
-case 'next':return page(paper('<h1>輪到 '+names(t)+'</h1>'+roles()+row(btn('暫停','pause')+(undo?btn('復原上題','undo'):'')+big('準備好了','next')),'center'))
+case 'next':return page(paper('<h1>'+nextTitle()+'</h1>'+roles()+row(btn('暫停','pause')+(undo?btn('復原上題','undo'):'')+big('準備好了','next')),'center'))
 case 'done':return page(paper('<h1>確認得分</h1>'+row([0,1].map(j=>'<div>'+names(j)+'<h1>'+points[j]+'</h1>'+btn('−','fix:'+j)+btn('＋','fix:'+(2+j))+'</div>').join(''))+row((undo?btn('復原','undo'):'')+big(g!==2&&g!==3&&t===r.first?'交換隊伍':'單元結算','done')),'center'))
 case 'result':return page(paper('<div><span class="sticker">'+games[g]+'</span></div><h1>'+(points[0]===points[1]?'平手！':names(+(points[1]>points[0]))+' 勝出！')+'</h1>'+summary(S.rounds.slice(-1))+'<h2>'+(S.quick?'自由玩 · 不計積分':'總積分　'+scores().join(' ： '))+'</h2>'+row(btn('回大廳','back')+big('再玩一輪','again')),'center'))
 }}
@@ -227,6 +251,11 @@ case 'close':return panel.close()
 case 'again':return prepare(r.g)
 case 'game':return prepare(i)
 case 'back':break
+case 'first':
+  if(r.phase!=='prep'||r.t===i)return
+  r.open=$('details').open
+  r.first=r.t=i
+  return prep()
 case 'role':r.open=$('details').open;return modal('<h2>指定本輪出場順序</h2>'+[0,1].map(t=>'<label>'+names(t)+'　<select>'+range(4).map(j=>'<option '+(j===r.role[t]?'selected':'')+'>'+player(t,j)+'</option>').join('')+'</select></label>').join('')+big('完成','setRole'))
 case 'setRole':r.role=Array.from(panel.querySelectorAll('select'),s=>s.selectedIndex);panel.close();return prep()
 case 'mode':r.open=$('details').open;S.mode[r.g]=i;return prep()

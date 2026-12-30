@@ -58,3 +58,8 @@ header button,footer button{min-height:42px;font-size:16px;padding:.38em .6em}
 @media(max-width:600px){.paper .wrap>*{flex-basis:90px}.home .brand{width:34vw}.home .row{gap:4px}.home .row button{font-size:14px}.home footer small{order:4}.score{padding:.25em .55em}.tile b{font-size:4.48vw}.home footer button{font-size:14px}.sort{padding:.2em}.sort button{min-height:40px}}
 .home header .row>button{flex:auto;white-space:nowrap}
 .team-orange{background:var(--team-orange)}.team-green{background:var(--team-green)}
+.first-team{display:flex;align-items:center;gap:var(--gap);padding-bottom:5px}
+.first-team button{flex:1;font-size:1.12rem}
+.first-team button[aria-pressed="false"]{background:#fffaf0;box-shadow:none}
+.first-team .team-orange[aria-pressed="false"]{border-color:var(--team-orange)}
+.first-team .team-green[aria-pressed="false"]{border-color:#169451}
